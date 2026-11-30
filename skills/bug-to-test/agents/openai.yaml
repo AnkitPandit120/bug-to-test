@@ -1,0 +1,3 @@
+interface:
+  display_name: "Bug to Test"
+  short_description: "Turn a recorded browser bug into a verified regression test"

@@ -1,0 +1,10 @@
+{
+  "title": "Profile display name survives reload",
+  "steps": [
+    { "type": "setViewport", "width": 900, "height": 550, "deviceScaleFactor": 1, "isMobile": false, "hasTouch": false },
+    { "type": "navigate", "url": "http://127.0.0.1:4173/settings" },
+    { "type": "change", "selectors": [["aria/Display name[role=\"textbox\"]"], ["#display-name"]], "value": "Ada Lovelace" },
+    { "type": "click", "selectors": [["aria/Save preferences[role=\"button\"]"], ["form > button"]] },
+    { "type": "navigate", "url": "http://127.0.0.1:4173/settings" }
+  ]
+}

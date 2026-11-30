@@ -1,0 +1,16 @@
+{
+  "name": "bug-to-test",
+  "displayName": "Bug to Test",
+  "description": "Turn a Chrome DevTools recording into a Playwright regression test, run it on both app builds, and attach before-and-after evidence to the pull request.",
+  "version": "0.1.1",
+  "author": { "name": "AnkitPandit120", "url": "https://github.com/AnkitPandit120" },
+  "homepage": "https://github.com/AnkitPandit120/bug-to-test",
+  "repository": "https://github.com/AnkitPandit120/bug-to-test",
+  "license": "MIT",
+  "logo": "media/logo.svg",
+  "suggestedPrompts": [
+    "Turn this Chrome DevTools recording into a Playwright regression test. The display name should persist after reload.",
+    "Verify this recorded browser bug against the local before and after builds and give me the test and pull request evidence."
+  ],
+  "keywords": ["playwright", "testing", "regression", "browser", "agent-skills"]
+}

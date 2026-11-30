@@ -1,0 +1,48 @@
+{
+  "name": "bug-to-test-cli",
+  "version": "0.1.1",
+  "description": "Turn a Chrome DevTools recording into a Playwright regression test and verify it on both builds.",
+  "type": "module",
+  "bin": {
+    "bug-to-test": "./bin/bug-to-test.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "media"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/recording.test.mjs tests/typecheck.test.mjs tests/workflow.test.mjs",
+    "demo": "node examples/settings/demo.mjs",
+    "examples:upstream": "node examples/upstream/run.mjs"
+  },
+  "dependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnkitPandit120/bug-to-test.git"
+  },
+  "homepage": "https://github.com/AnkitPandit120/bug-to-test#readme",
+  "bugs": {
+    "url": "https://github.com/AnkitPandit120/bug-to-test/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "playwright",
+    "regression-testing",
+    "bug-reproduction"
+  ]
+}

@@ -1,0 +1,96 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+type Outcome = {
+  kind: 'visible' | 'hidden' | 'text' | 'containsText' | 'value' | 'checked' | 'css';
+  value?: string;
+  property?: string;
+};
+
+const actionTimeout = 5_000;
+
+__TARGET_HELPER__async function navigate(page: Page, url: string) {
+  const response = await page.goto(url, { timeout: actionTimeout });
+  if (response && !response.ok()) throw new Error('Navigation returned HTTP ' + response.status());
+}
+
+function normalized(text: string) {
+  return text.trim().replace(/\s+/gu, ' ');
+}
+
+async function observe(target: Locator, outcome: Outcome) {
+  const count = await target.count();
+  if (count > 1) throw new Error('Expected-outcome locator matches several elements.');
+  if (outcome.kind === 'visible') return count === 1 && await target.isVisible();
+  if (outcome.kind === 'hidden') return count === 0 || !await target.isVisible();
+  if (!count) return undefined;
+
+  const options = { timeout: 1_000 };
+  if (outcome.kind === 'value') return target.inputValue(options);
+  if (outcome.kind === 'checked') return target.isChecked(options);
+  if (outcome.kind === 'css') {
+    return target.evaluate((element, property) => getComputedStyle(element).getPropertyValue(property).trim(),
+      outcome.property ?? '', options);
+  }
+  return normalized(await target.innerText(options));
+}
+
+function matches(actual: string | boolean | undefined, outcome: Outcome) {
+  if (outcome.kind === 'text') return actual === normalized(outcome.value ?? '');
+  if (outcome.kind === 'containsText') return typeof actual === 'string' && actual.includes(normalized(outcome.value ?? ''));
+  return actual === (outcome.value ?? true);
+}
+
+test(__TITLE__, async ({ page, baseURL }, info) => {
+  const proofMode = process.env.BUG_TO_TEST_PROOF === '1';
+  const origin = new URL(baseURL ?? __ORIGIN__).origin;
+  let navigationFailure: number | undefined;
+  page.on('response', (response) => {
+    if (response.status() < 400 || !response.request().isNavigationRequest()) return;
+    if (response.frame() === page.mainFrame()) navigationFailure = response.status();
+  });
+  function checkNavigation() {
+    if (navigationFailure) throw new Error('Navigation returned HTTP ' + navigationFailure);
+  }
+__VIEWPORT__  if (proofMode) {
+    await page.context().route('**/*', (route) => {
+      return new URL(route.request().url()).origin === origin ? route.continue() : route.abort();
+    });
+    await page.context().routeWebSocket('**/*', (socket) => {
+      const url = new URL(socket.url());
+      url.protocol = url.protocol === 'wss:' ? 'https:' : 'http:';
+      if (url.origin === origin) socket.connectToServer();
+      else socket.close();
+    });
+  }
+
+__REPLAY__
+
+  await test.step('Expected browser outcome', async () => {
+    const expected: Outcome = __EXPECTED__;
+    const target = __EXPECT_LOCATOR__;
+    const deadline = Date.now() + actionTimeout;
+    let actual = await observe(target, expected);
+    while (!matches(actual, expected) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      actual = await observe(target, expected);
+    }
+    if (new URL(page.url()).origin !== origin) throw new Error('Outcome was observed outside the selected origin.');
+    if (actual === undefined) throw new Error('The expected-outcome element never appeared.');
+    const passed = matches(actual, expected);
+    const observation = JSON.stringify({
+      kind: expected.kind, property: expected.property, expected: expected.value ?? true, actual,
+    });
+    if (proofMode) {
+      await info.attach('browser-outcome', {
+        body: await page.screenshot({ timeout: actionTimeout, animations: 'disabled' }),
+        contentType: 'image/png',
+      });
+    }
+    checkNavigation();
+    info.annotations.push({
+      type: passed ? 'bug-to-test:expected-match' : 'bug-to-test:expected-mismatch',
+      description: observation,
+    });
+    expect(passed, 'Recorded browser outcome: ' + observation).toBe(true);
+  });
+});
