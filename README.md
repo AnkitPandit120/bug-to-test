@@ -75,7 +75,7 @@ Set up the CLI and Chromium using the commands above. From your project, add the
 npx skills add AnkitPandit120/bug-to-test --skill bug-to-test --agent antigravity codex claude-code
 ```
 
-Choose one agent, or add others such as `cursor`, `gemini-cli`, `github-copilot`, and `opencode`. Omit `--agent` to choose from your installed agents interactively.
+Find it in the [Skills.sh catalog](https://skills.sh/ankitpandit120/bug-to-test/bug-to-test). Choose one agent, or add others such as `cursor`, `gemini-cli`, `github-copilot`, and `opencode`. Omit `--agent` to choose from your installed agents interactively.
 
 | Agent | Project location for manual installation |
 | --- | --- |
